@@ -1,5 +1,34 @@
 # Changelog
 
+## [2.0.0](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/compare/textlint-rule-preset-ja-writing-extras-v1.1.2...textlint-rule-preset-ja-writing-extras-v2.0.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* **preset-ja-writing-extras:** :sparkles: 追加した8つのルールをプリセットに登録する ([#218](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/issues/218))
+
+### Features
+
+* **preset-ja-writing-extras:** :sparkles: 追加した8つのルールをプリセットに登録する ([#218](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/issues/218)) ([aae5172](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/commit/aae5172b8fa6d5506643854f7378d0de52340835))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cffnpwr/textlint-rule-no-arbitrary-line-break bumped to 1.3.0
+    * @cffnpwr/textlint-rule-no-chained-continuative bumped to 1.0.0
+    * @cffnpwr/textlint-rule-no-dash bumped to 1.3.0
+    * @cffnpwr/textlint-rule-no-doubled-additive-conjunction bumped to 1.2.0
+    * @cffnpwr/textlint-rule-no-emoji bumped to 1.0.0
+    * @cffnpwr/textlint-rule-no-mixed-sentence-style bumped to 1.0.0
+    * @cffnpwr/textlint-rule-no-numbered-heading bumped to 1.0.0
+    * @cffnpwr/textlint-rule-no-single-child-heading bumped to 1.0.0
+    * @cffnpwr/textlint-rule-no-successive-no-particle bumped to 1.0.0
+    * @cffnpwr/textlint-rule-no-successive-sentence-ending bumped to 1.0.0
+    * @cffnpwr/textlint-rule-nominal-list-item bumped to 1.0.0
+    * @cffnpwr/textlint-rule-sentence-per-line bumped to 1.3.0
+
 ## [1.1.2](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/compare/textlint-rule-preset-ja-writing-extras-v1.1.1...textlint-rule-preset-ja-writing-extras-v1.1.2) (2026-10-24)
 
 

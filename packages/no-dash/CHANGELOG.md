@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.3.0](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/compare/textlint-rule-no-dash-v1.2.0...textlint-rule-no-dash-v1.3.0) (2026-12-05)
+
+
+### Features
+
+* :sparkles: 日本語の文章を検査する8つのルールを追加する ([#216](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/issues/216)) ([c6f4f66](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/commit/c6f4f663168fc6c9a326a35ffa829a2be611936e))
+
+
+### Bug Fixes
+
+* **deps:** :package: update dependency @textlint/regexp-string-matcher to v2.0.3 ([#188](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/issues/188)) ([2d7872c](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/commit/2d7872cc844fd3f60f39610d8cd8c7e408fae05b))
+* **deps:** :package: update dependency @textlint/regexp-string-matcher to v2.0.4 ([#193](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/issues/193)) ([fce9a17](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/commit/fce9a170ed474f8dff0f6aa1c1f327ed0d2dfe74))
+* **deps:** :package: update dependency arktype to v2.2.10 ([#204](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/issues/204)) ([e26d34c](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/commit/e26d34c839f8948680a7f147e3500bdb6d94341d))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cffnpwr/textlint-rule-preset-ja-writing-extras-shared bumped to 1.4.0
+
 ## [1.2.0](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/compare/textlint-rule-no-dash-v1.1.1...textlint-rule-no-dash-v1.2.0) (2026-10-24)
 
 

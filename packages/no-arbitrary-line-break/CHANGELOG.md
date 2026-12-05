@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.3.0](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/compare/textlint-rule-no-arbitrary-line-break-v1.2.0...textlint-rule-no-arbitrary-line-break-v1.3.0) (2026-12-05)
+
+
+### Features
+
+* :sparkles: 日本語の文章を検査する8つのルールを追加する ([#216](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/issues/216)) ([c6f4f66](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/commit/c6f4f663168fc6c9a326a35ffa829a2be611936e))
+
+
+### Bug Fixes
+
+* **deps:** :package: update dependency arktype to v2.2.10 ([#204](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/issues/204)) ([e26d34c](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/commit/e26d34c839f8948680a7f147e3500bdb6d94341d))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cffnpwr/textlint-rule-preset-ja-writing-extras-shared bumped to 1.4.0
+
 ## [1.2.0](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/compare/textlint-rule-no-arbitrary-line-break-v1.1.1...textlint-rule-no-arbitrary-line-break-v1.2.0) (2026-10-24)
 
 
