@@ -1,0 +1,56 @@
+{
+  "name": "@cffnpwr/textlint-rule-no-numbered-heading",
+  "version": "1.0.0",
+  "description": "番号を付けた見出しを検出するtextlintルール",
+  "homepage": "https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras",
+  "bugs": "https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras.git",
+    "directory": "packages/no-numbered-heading"
+  },
+  "license": "MIT",
+  "author": "cffnpwr",
+  "type": "module",
+  "keywords": [
+    "textlintrule"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.cts",
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "bun test src",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "workspace:*",
+    "@textlint/regexp-string-matcher": "2.0.4",
+    "arktype": "2.2.10"
+  },
+  "devDependencies": {
+    "@textlint/ast-node-types": "15.8.0",
+    "@textlint/types": "15.8.0"
+  },
+  "peerDependencies": {
+    "textlint": ">=15.0.0"
+  },
+  "inlinedDependencies": {
+    "@textlint/ast-node-types": "15.8.0",
+    "@textlint/types": "15.8.0"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "import": "./dist/index.mjs",
+        "require": "./dist/index.cjs"
+      },
+      "./package.json": "./package.json"
+    }
+  }
+}

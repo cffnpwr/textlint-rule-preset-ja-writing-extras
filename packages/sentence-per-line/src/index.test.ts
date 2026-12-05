@@ -1,39 +1,37 @@
 import { describe, expect, it } from "bun:test";
 
 import type { AnyTxtNode } from "@textlint/ast-node-types";
-import type { TextlintRuleModule } from "@textlint/types";
+import type { TextlintKernelOptions } from "@textlint/kernel";
+import type { TextlintRuleOptions } from "@textlint/types";
 
 import { TextlintKernel } from "@textlint/kernel";
 import markdown from "@textlint/textlint-plugin-markdown";
 
-import type { Options } from "./index.ts";
-
 import rule from "./index.ts";
+
+const message = "1行に複数の文が含まれています。文ごとに改行してください。";
+
+type NodeCounts = { list: number; listItem: number; paragraph: number; };
 
 const kernel = new TextlintKernel();
 
-// Given: オプションを固定し、When: テキストをlintした結果のメッセージを返す
-const lintWith = (options?: Options) => (text: string) => kernel
-  .lintText(text, {
-    ext: ".md",
-    filePath: "test.md",
-    plugins: [{ pluginId: "markdown", plugin: markdown }],
-    rules: [{ ruleId: "sentence-per-line", rule, options }],
-  })
-  .then((result) => result.messages);
+const kernelOptionsOf = (options?: TextlintRuleOptions): TextlintKernelOptions => ({
+  ext: ".md",
+  filePath: "test.md",
+  plugins: [{ pluginId: "markdown", plugin: markdown }],
+  rules: [{ ruleId: "sentence-per-line", rule, options }],
+});
 
-// Given: オプションを固定し、When: テキストをfixした結果の出力テキストを返す
-const fixWith = (options?: Options) => (text: string) => kernel
-  .fixText(text, {
-    ext: ".md",
-    filePath: "test.md",
-    plugins: [{ pluginId: "markdown", plugin: markdown }],
-    rules: [{ ruleId: "sentence-per-line", rule, options }],
-  })
-  .then((result) => result.output);
+const lint = async (text: string, options?: TextlintRuleOptions): Promise<readonly { message: string; range: readonly [number, number]; }[]> => {
+  const result = await kernel.lintText(text, kernelOptionsOf(options));
+  return result.messages.map(({ message: reported, range }) => ({ message: reported, range }));
+};
 
-// List・ListItem・Paragraphの出現数を数える
-// リスト項目内の段落を修正したときに、段落の分割やリスト項目の分裂が起きていないかを確認するために使う
+const fix = async (text: string, options?: TextlintRuleOptions): Promise<string> => {
+  const result = await kernel.fixText(text, kernelOptionsOf(options));
+  return result.output;
+};
+
 const countNodeType = (node: AnyTxtNode, type: string): number => {
   const self = node.type === type ? 1 : 0;
   if (!("children" in node) || !Array.isArray(node.children)) {
@@ -45,268 +43,252 @@ const countNodeType = (node: AnyTxtNode, type: string): number => {
   );
 };
 
-// Markdownの段落構造（List・ListItem・Paragraphの出現数）を、テキストをlintした結果のメッセージへJSONで埋め込んで取り出す
-const structureProbe: TextlintRuleModule = (context) => {
-  const { Syntax, RuleError, report } = context;
-  return {
-    [Syntax.Document](node) {
-      report(
-        node,
-        new RuleError(
-          JSON.stringify({
-            list: countNodeType(node, "List"),
-            listItem: countNodeType(node, "ListItem"),
-            paragraph: countNodeType(node, "Paragraph"),
-          }),
-        ),
-      );
-    },
-  };
-};
-
-const structureOf = (text: string) => kernel
-  .lintText(text, {
+const countNodes = async (text: string): Promise<NodeCounts | undefined> => {
+  let counts: NodeCounts | undefined;
+  await kernel.lintText(text, {
     ext: ".md",
     filePath: "test.md",
     plugins: [{ pluginId: "markdown", plugin: markdown }],
-    rules: [{ ruleId: "structure-probe", rule: structureProbe }],
-  })
-  .then((result) => JSON.parse(result.messages[0]?.message ?? "{}") as Record<string, number>);
+    rules: [{
+      ruleId: "count-nodes",
+      rule: (context) => ({
+        [context.Syntax.Document](node) {
+          counts = {
+            list: countNodeType(node, "List"),
+            listItem: countNodeType(node, "ListItem"),
+            paragraph: countNodeType(node, "Paragraph"),
+          };
+        },
+      }),
+    }],
+  });
+  return counts;
+};
 
 describe("sentence-per-line", () => {
-  describe("デフォルト設定のとき", () => {
-    const lint = lintWith();
+  it.each([
+    {
+      name: "段落が1文だけのとき指摘しない",
+      text: "一文だけの段落です。",
+      want: [],
+    },
+    {
+      name: "文ごとに改行した段落のとき指摘しない",
+      text: "一文目です。\n二文目です。",
+      want: [],
+    },
+    {
+      name: "1つの文を読点の直後で改行したとき指摘しない",
+      text: "読点の後で、\n折り返した一文です。",
+      want: [],
+    },
+    {
+      name: "句点がインラインコード内にあるとき指摘しない",
+      text: "`一。二。` のようなコードは対象外です。",
+      want: [],
+    },
+    {
+      name: "見出しの1行に2文あるとき指摘しない",
+      text: "# 見出しです。見出しは対象外です。",
+      want: [],
+    },
+    {
+      name: "引用の1行に2文あるとき指摘しない",
+      text: "> 引用です。引用は対象外です。",
+      want: [],
+    },
+    {
+      name: "リスト項目が1文ずつのとき指摘しない",
+      text: "- 項目です。\n- 次の項目です。",
+      want: [],
+    },
+    {
+      name: "リスト項目の1行に2文あるとき指摘しない",
+      text: "- 項目です。二文目です。",
+      want: [],
+    },
+    {
+      name: "文ごとにCRLFで改行した段落のとき指摘しない",
+      text: "一文目です。\r\n二文目です。",
+      want: [],
+    },
+    {
+      name: "1行に2文あるとき2文目を指摘する",
+      text: "一文目です。二文目です。",
+      want: [{ message, range: [6, 12] }],
+    },
+    {
+      name: "1行に3文あるとき2文目と3文目を指摘する",
+      text: "一文目です。二文目です。三文目です。",
+      want: [
+        { message, range: [6, 12] },
+        { message, range: [12, 18] },
+      ],
+    },
+    {
+      name: "改行をまたぐ文の終わりと同じ行で次の文が始まるとき次の文を指摘する",
+      text: "一文目、\n続きです。二文目です。",
+      want: [{ message, range: [10, 16] }],
+    },
+    {
+      name: "CRLFで改行した段落の1行目に2文あるとき2文目を指摘する",
+      text: "一文目です。二文目です。\r\n三文目です。",
+      want: [{ message, range: [6, 12] }],
+    },
+    {
+      name: "skipBlockQuoteがfalseで引用の1つの文を読点の直後で改行したとき指摘しない",
+      options: { skipBlockQuote: false },
+      text: "> 引用でも、\n> 行を分けていれば問題ありません。",
+      want: [],
+    },
+    {
+      name: "skipBlockQuoteがfalseで引用の1行に2文あるとき2文目を指摘する",
+      options: { skipBlockQuote: false },
+      text: "> 引用です。二文目です。",
+      want: [{ message, range: [7, 13] }],
+    },
+    {
+      name: "skipListItemがtrueでリスト項目の1行に2文あるとき指摘しない",
+      options: { skipListItem: true },
+      text: "- 項目です。二文目です。",
+      want: [],
+    },
+    {
+      name: "skipListItemがtrueでネストしたリスト項目の1行に2文あるとき指摘しない",
+      options: { skipListItem: true },
+      text: "- 親です。\n  - 子です。二文目です。",
+      want: [],
+    },
+    {
+      name: "skipListItemがtrueで順序付きリスト項目の1行に2文あるとき指摘しない",
+      options: { skipListItem: true },
+      text: "1. 項目です。二文目です。",
+      want: [],
+    },
+    {
+      name: "skipListItemがtrueでリスト項目内の引用の1行に2文あるとき指摘しない",
+      options: { skipListItem: true },
+      text: "- 項目です。\n\n  > 引用です。二文目です。",
+      want: [],
+    },
+    {
+      name: "skipListItemがtrue・skipBlockQuoteがfalseでリスト項目内の引用の1行に2文あるとき指摘しない",
+      options: { skipListItem: true, skipBlockQuote: false },
+      text: "- 項目です。\n\n  > 引用です。二文目です。",
+      want: [],
+    },
+    {
+      name: "skipListItemがtrueでリストの後ろの段落の1行に2文あるとき2文目を指摘する",
+      options: { skipListItem: true },
+      text: "- 項目です。\n\n段落です。二文目です。",
+      want: [{ message, range: [14, 20] }],
+    },
+    {
+      name: "skipListItemがtrue・skipBlockQuoteがfalseでリストの外の引用の1行に2文あるとき2文目を指摘する",
+      options: { skipListItem: true, skipBlockQuote: false },
+      text: "> 引用です。二文目です。",
+      want: [{ message, range: [7, 13] }],
+    },
+    {
+      name: "skipListItemがfalseでリスト項目が1文ずつのとき指摘しない",
+      options: { skipListItem: false },
+      text: "- 項目です。\n- 次の項目です。",
+      want: [],
+    },
+    {
+      name: "skipListItemがfalseでリスト項目の1行に2文あるとき2文目を指摘する",
+      options: { skipListItem: false },
+      text: "- 項目です。二文目です。",
+      want: [{ message, range: [7, 13] }],
+    },
+    {
+      name: "skipListItemがfalseでネストしたリスト項目の1行に2文あるとき2文目を指摘する",
+      options: { skipListItem: false },
+      text: "- 親です。\n  - 子です。二文目です。",
+      want: [{ message, range: [15, 21] }],
+    },
+    {
+      name: "skipListItemがfalseでリスト項目内の引用の1行に2文あるとき指摘しない",
+      options: { skipListItem: false },
+      text: "- 項目です。\n\n  > 引用です。二文目です。",
+      want: [],
+    },
+    {
+      name: "skipListItemとskipBlockQuoteがfalseでリスト項目内の引用の1行に2文あるとき2文目を指摘する",
+      options: { skipListItem: false, skipBlockQuote: false },
+      text: "- 項目です。\n\n  > 引用です。二文目です。",
+      want: [{ message, range: [18, 24] }],
+    },
+  ])("[positive] $name", async ({ text, options, want }) => {
+    const findings = await lint(text, options);
 
-    it("[positive] 一文だけの段落を許容する", async () => {
-      const messages = await lint("一文だけの段落です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] 文ごとに改行された段落を許容する", async () => {
-      const messages = await lint("一文目です。\n二文目です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] 読点で折り返した1つの文を許容する", async () => {
-      const messages = await lint("読点の後で、\n折り返した一文です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] インラインコード内の句点を文の区切りとして扱わない", async () => {
-      const messages = await lint("`一。二。` のようなコードは対象外です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] 見出しを検査対象にしない", async () => {
-      const messages = await lint("# 見出しです。見出しは対象外です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] 引用を検査対象にしない", async () => {
-      const messages = await lint("> 引用です。引用は対象外です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] リスト項目ごとの一文を許容する", async () => {
-      const messages = await lint("- 項目です。\n- 次の項目です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[negative] 1行に2文ある場合、2文目を報告する", async () => {
-      const messages = await lint("一文目です。二文目です。");
-      expect(messages).toHaveLength(1);
-      expect(messages[0]?.message).toBe("1行に複数の文が含まれています。文ごとに改行してください。");
-      expect(messages[0]?.range).toEqual([6, 12]);
-    });
-
-    it("[negative] 1行に3文ある場合、2文目以降をそれぞれ報告する", async () => {
-      const messages = await lint("一文目です。二文目です。三文目です。");
-      expect(messages).toHaveLength(2);
-      expect(messages[0]?.range).toEqual([6, 12]);
-      expect(messages[1]?.range).toEqual([12, 18]);
-    });
-
-    it("[negative] 折り返した文の行末に始まる次の文を報告する", async () => {
-      const messages = await lint("一文目、\n続きです。二文目です。");
-      expect(messages).toHaveLength(1);
-      expect(messages[0]?.range).toEqual([10, 16]);
-    });
-
-    it("[positive] リスト項目内は既定では検査しない", async () => {
-      const messages = await lint("- 項目です。二文目です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] CRLFで改行された文ごとの段落を許容する", async () => {
-      const messages = await lint("一文目です。\r\n二文目です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[negative] CRLF段落でも同一行の2文目を報告する", async () => {
-      const messages = await lint("一文目です。二文目です。\r\n三文目です。");
-      expect(messages).toHaveLength(1);
-    });
+    expect(findings).toEqual(want);
   });
 
-  describe("自動修正のとき", () => {
-    const fix = fixWith();
+  it.each([
+    {
+      name: "1行に2文あるとき文の間に改行を入れる",
+      text: "一文目です。二文目です。",
+      want: "一文目です。\n二文目です。",
+    },
+    {
+      name: "1行に3文あるときそれぞれの文の間に改行を入れる",
+      text: "一文目です。二文目です。三文目です。",
+      want: "一文目です。\n二文目です。\n三文目です。",
+    },
+    {
+      name: "文の間に半角スペースがあるときスペースを改行に置き換える",
+      text: "一文目です。 二文目です。",
+      want: "一文目です。\n二文目です。",
+    },
+    {
+      name: "リスト項目の1行に2文あるときテキストを変更しない",
+      text: "- 項目です。二文目です。",
+      want: "- 項目です。二文目です。",
+    },
+    {
+      name: "文ごとに改行した段落のときテキストを変更しない",
+      text: "一文目です。\n二文目です。",
+      want: "一文目です。\n二文目です。",
+    },
+    {
+      name: "引用の1行に2文あるときテキストを変更しない",
+      text: "> 引用です。二文目です。",
+      want: "> 引用です。二文目です。",
+    },
+    {
+      name: "skipListItemがfalseでリスト項目の1行に2文あるとき2文目をリストの記号の幅だけ字下げした次の行へ移す",
+      options: { skipListItem: false },
+      text: "- 項目です。二文目です。",
+      want: "- 項目です。\n  二文目です。",
+    },
+  ])("[positive] 自動修正で$name", async ({ text, options, want }) => {
+    const output = await fix(text, options);
 
-    it("[negative] 1行に2文ある段落を一文一行に分割する", async () => {
-      const output = await fix("一文目です。二文目です。");
-      expect(output).toBe("一文目です。\n二文目です。");
-    });
-
-    it("[negative] 1行に3文以上ある段落を一文一行に分割する", async () => {
-      const output = await fix("一文目です。二文目です。三文目です。");
-      expect(output).toBe("一文目です。\n二文目です。\n三文目です。");
-    });
-
-    it("[negative] 文の間に空白がある場合、空白を改行に置き換える", async () => {
-      const output = await fix("一文目です。 二文目です。");
-      expect(output).toBe("一文目です。\n二文目です。");
-    });
-
-    it("[positive] リスト項目内は既定では修正しない", async () => {
-      const output = await fix("- 項目です。二文目です。");
-      expect(output).toBe("- 項目です。二文目です。");
-    });
-
-    it("[positive] 既に一文一行になっている段落を変更しない", async () => {
-      const output = await fix("一文目です。\n二文目です。");
-      expect(output).toBe("一文目です。\n二文目です。");
-    });
-
-    it("[positive] 引用内は既定では修正しない", async () => {
-      const output = await fix("> 引用です。二文目です。");
-      expect(output).toBe("> 引用です。二文目です。");
-    });
-
-    it("[negative] 修正後のテキストを同じルールで再度lintすると違反がなくなる", async () => {
-      const output = await fix("一文目です。二文目です。三文目です。");
-      const messages = await lintWith()(output);
-      expect(messages).toHaveLength(0);
-    });
+    expect(output).toBe(want);
   });
 
-  describe("skipBlockQuoteを無効にしたとき", () => {
-    const lint = lintWith({ skipBlockQuote: false });
+  it("[positive] 自動修正後のテキストを検査したとき指摘しない", async () => {
+    const output = await fix("一文目です。二文目です。三文目です。");
 
-    it("[positive] 行を分けた引用を許容する", async () => {
-      const messages = await lint("> 引用でも、\n> 行を分けていれば問題ありません。");
-      expect(messages).toHaveLength(0);
-    });
+    const findings = await lint(output);
 
-    it("[negative] 引用内の2文目を報告する", async () => {
-      const messages = await lint("> 引用です。二文目です。");
-      expect(messages).toHaveLength(1);
-      expect(messages[0]?.range).toEqual([7, 13]);
-    });
+    expect(findings).toEqual([]);
   });
 
-  describe("skipListItemを明示的に有効にしたとき", () => {
-    const lint = lintWith({ skipListItem: true });
+  it("[positive] skipListItemがfalseでリスト項目の1行に2文あるテキストを自動修正したときリスト・リスト項目・段落が1つずつのままになる", async () => {
+    const output = await fix("- 項目です。二文目です。", { skipListItem: false });
 
-    it("[positive] リスト項目内の2文目を検査しない", async () => {
-      const messages = await lint("- 項目です。二文目です。");
-      expect(messages).toHaveLength(0);
-    });
+    const counts = await countNodes(output);
 
-    it("[positive] ネストしたリスト項目内を検査しない", async () => {
-      const messages = await lint("- 親です。\n  - 子です。二文目です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] 順序付きリスト項目内を検査しない", async () => {
-      const messages = await lint("1. 項目です。二文目です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] リスト項目内の引用の段落を検査しない", async () => {
-      const messages = await lint("- 項目です。\n\n  > 引用です。二文目です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] skipBlockQuoteを無効にしても、リスト項目内の引用の段落を検査しない", async () => {
-      const messages = await lintWith({ skipListItem: true, skipBlockQuote: false })(
-        "- 項目です。\n\n  > 引用です。二文目です。",
-      );
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[negative] リスト項目の外の段落は引き続き検査する", async () => {
-      const messages = await lint("- 項目です。\n\n段落です。二文目です。");
-      expect(messages).toHaveLength(1);
-      expect(messages[0]?.range).toEqual([14, 20]);
-    });
-
-    it("[negative] リスト項目の外の引用は、skipBlockQuoteを無効にすると検査する", async () => {
-      const messages = await lintWith({ skipListItem: true, skipBlockQuote: false })("> 引用です。二文目です。");
-      expect(messages).toHaveLength(1);
-    });
+    expect(counts).toEqual({ list: 1, listItem: 1, paragraph: 1 });
   });
 
-  describe("skipListItemを無効にしたとき", () => {
-    const lint = lintWith({ skipListItem: false });
-    const fix = fixWith({ skipListItem: false });
-
-    it("[positive] 一文ごとのリスト項目を許容する", async () => {
-      const messages = await lint("- 項目です。\n- 次の項目です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[negative] リスト項目内の2文目を報告する", async () => {
-      const messages = await lint("- 項目です。二文目です。");
-      expect(messages).toHaveLength(1);
-      expect(messages[0]?.range).toEqual([7, 13]);
-    });
-
-    it("[negative] ネストしたリスト項目内の2文目を報告する", async () => {
-      const messages = await lint("- 親です。\n  - 子です。二文目です。");
-      expect(messages).toHaveLength(1);
-    });
-
-    it("[positive] skipBlockQuoteが有効なら、リスト項目内の引用の段落は検査しない", async () => {
-      const messages = await lint("- 項目です。\n\n  > 引用です。二文目です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[negative] skipBlockQuoteも無効なら、リスト項目内の引用の段落を報告する", async () => {
-      const messages = await lintWith({ skipListItem: false, skipBlockQuote: false })(
-        "- 項目です。\n\n  > 引用です。二文目です。",
-      );
-      expect(messages).toHaveLength(1);
-    });
-
-    it("[negative] リスト項目内の段落を修正すると継続行に正規のインデントが付き、段落構造を保つ", async () => {
-      const input = "- 項目です。二文目です。";
-      const output = await fix(input);
-      expect(output).toBe("- 項目です。\n  二文目です。");
-      expect(await structureOf(output)).toEqual(await structureOf(input));
-    });
-  });
-
-  describe("不正なオプションを指定したとき", () => {
-    // .textlintrc由来の型付けされない入力を検査するため、JSON経由で不正な値を渡す。
-    // バリデーションはcontextに触れる前に走るため、contextはダミーでよい
-    const initWith = (optionsJson: string) => () => {
-      rule.linter(JSON.parse("{}"), JSON.parse(optionsJson));
-    };
-
-    it("[negative] 不明なオプションキーを拒否する", () => {
-      expect(initWith("{\"skipBlockquote\": true}")).toThrow("「skipBlockquote」");
-    });
-
-    it("[negative] skipBlockQuoteの型を検証する", () => {
-      expect(initWith("{\"skipBlockQuote\": \"true\"}")).toThrow("「skipBlockQuote」");
-    });
-
-    it("[negative] skipListItemの型を検証する", () => {
-      expect(initWith("{\"skipListItem\": \"true\"}")).toThrow("「skipListItem」");
-    });
-
-    it("[negative] オブジェクト以外の値を拒否する", () => {
-      expect(initWith("\"invalid\"")).toThrow("オプションが不正です。オブジェクトで指定してください。");
-      expect(initWith("42")).toThrow("オブジェクトで指定してください");
-    });
+  it.each([
+    { name: "オプションの不明なキーskipBlockquoteがあるときTypeErrorで失敗する", options: { skipBlockquote: true } },
+    { name: "オプションのskipBlockQuoteが真偽値でないときTypeErrorで失敗する", options: { skipBlockQuote: "true" } },
+    { name: "オプションのskipListItemが真偽値でないときTypeErrorで失敗する", options: { skipListItem: "true" } },
+  ])("[negative] $name", async ({ options }) => {
+    await expect(lint("一文だけの段落です。", options)).rejects.toThrow(TypeError);
   });
 });

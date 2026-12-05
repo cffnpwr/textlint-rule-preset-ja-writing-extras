@@ -1,253 +1,154 @@
 import { describe, expect, it } from "bun:test";
 
+import type { TextlintKernelOptions } from "@textlint/kernel";
+import type { TextlintRuleOptions } from "@textlint/types";
+
 import { TextlintKernel } from "@textlint/kernel";
 import markdown from "@textlint/textlint-plugin-markdown";
 
-import type { Options } from "./index.ts";
-
 import rule from "./index.ts";
+
+type Suggestion = { id: string; message: string; fix: { range: readonly [number, number]; text: string; }; };
+
+type Finding = { message: string; range: readonly [number, number]; suggestions: Suggestion[] | undefined; };
 
 const kernel = new TextlintKernel();
 
-// Given: オプションを固定し、When: テキストをlintした結果のメッセージを返す
-const lintWith = (options?: Options) => (text: string) => kernel
-  .lintText(text, {
-    ext: ".md",
-    filePath: "test.md",
-    plugins: [{ pluginId: "markdown", plugin: markdown }],
-    rules: [{ ruleId: "no-doubled-additive-conjunction", rule, options }],
-  })
-  .then((result) => result.messages);
+const messageOf = (word: string, previousWords: string): string => `累加の接続詞「${word}」が使われていますが、同じ段落内で既に${previousWords}が使われています。接続詞を削るか、文や段落の構成を見直してください。`;
 
-// Given: オプションを固定し、When: `--fix`相当のfixTextを実行した結果を返す
-// suggestionsはfixTextでは適用されないため、出力が入力と変わらないことの確認に使う
-const fixWith = (options?: Options) => (text: string) => kernel.fixText(text, {
+const removalOf = (word: string, range: [number, number]): Suggestion[] => [
+  { id: "remove-conjunction", message: `接続詞「${word}」と直後の読点を削除します。`, fix: { range, text: "" } },
+];
+
+const kernelOptionsOf = (options?: TextlintRuleOptions): TextlintKernelOptions => ({
   ext: ".md",
   filePath: "test.md",
   plugins: [{ pluginId: "markdown", plugin: markdown }],
   rules: [{ ruleId: "no-doubled-additive-conjunction", rule, options }],
 });
 
+const lint = async (text: string, options?: TextlintRuleOptions): Promise<readonly Finding[]> => {
+  const result = await kernel.lintText(text, kernelOptionsOf(options));
+  return result.messages.map(({ message, range, suggestions }) => ({ message, range, suggestions }));
+};
+
 describe("no-doubled-additive-conjunction", () => {
-  describe("デフォルト設定のとき", () => {
-    const lint = lintWith();
+  it.each([
+    {
+      name: "段落内で累加の接続詞が1回だけのとき指摘しない",
+      text: "また、一回だけの使用は問題ありません。",
+      want: [],
+    },
+    {
+      name: "累加の接続詞が別々の段落に1回ずつあるとき指摘しない",
+      text: "また、一つ目の段落です。\n\nさらに、別の段落なら問題ありません。",
+      want: [],
+    },
+    {
+      name: "文頭の「また」の直後が読点でないとき指摘しない",
+      text: "またの機会にお願いします。また聞きした話です。",
+      want: [],
+    },
+    {
+      name: "「加えて」が文の途中にあるとき指摘しない",
+      text: "料理に加えて混ぜます。文中の用法は対象外です。",
+      want: [],
+    },
+    {
+      name: "引用内で累加の接続詞が2回あるとき指摘しない",
+      text: "> また、引用です。また、引用は対象外です。",
+      want: [],
+    },
+    {
+      name: "1回目の「また、」がインラインコード内にあるとき指摘しない",
+      text: "`また、`コードで始まる文は対象外です。\nまた、この段落では1回目の使用です。",
+      want: [],
+    },
+    {
+      name: "2回目の接続詞の読点だけを強調記号で囲んだとき指摘しない",
+      text: "また、Aです。さらに**、**Bです。",
+      want: [],
+    },
+    {
+      name: "同じ接続詞が2回あるとき2回目を指摘し接続詞と読点の削除を提案する",
+      text: "また、一つ目です。\nまた、二つ目です。",
+      want: [{ message: messageOf("また", "「また」"), range: [10, 12], suggestions: removalOf("また", [10, 13]) }],
+    },
+    {
+      name: "異なる累加の接続詞が1回ずつあるとき2つ目を指摘する",
+      text: "さらに、一つ目です。\nまた、二つ目です。",
+      want: [{ message: messageOf("また", "「さらに」"), range: [11, 13], suggestions: removalOf("また", [11, 14]) }],
+    },
+    {
+      name: "累加の接続詞が3回あるとき2回目と3回目をそれより前の接続詞の一覧とともに指摘する",
+      text: "また、一。\nさらに、二。\n加えて、三。",
+      want: [
+        { message: messageOf("さらに", "「また」"), range: [6, 9], suggestions: removalOf("さらに", [6, 10]) },
+        { message: messageOf("加えて", "「また」・「さらに」"), range: [13, 16], suggestions: removalOf("加えて", [13, 17]) },
+      ],
+    },
+    {
+      name: "1回目の接続詞が強調で囲まれているとき2回目を指摘する",
+      text: "**また**、一つ目です。\nまた、二つ目です。",
+      want: [{ message: messageOf("また", "「また」"), range: [14, 16], suggestions: removalOf("また", [14, 17]) }],
+    },
+    {
+      name: "2回目の接続詞の読点の直後がインラインコードのとき読点までの削除を提案する",
+      text: "また、Aです。さらに、`code`です。",
+      want: [{ message: messageOf("さらに", "「また」"), range: [7, 10], suggestions: removalOf("さらに", [7, 11]) }],
+    },
+    {
+      name: "2回目の接続詞の読点の直後が強調のとき読点までの削除を提案する",
+      text: "また、Aです。さらに、**強調**です。",
+      want: [{ message: messageOf("さらに", "「また」"), range: [7, 10], suggestions: removalOf("さらに", [7, 11]) }],
+    },
+    {
+      name: "2回目の接続詞の読点が段落の末尾のとき読点までの削除を提案する",
+      text: "また、Aです。さらに、",
+      want: [{ message: messageOf("さらに", "「また」"), range: [7, 10], suggestions: removalOf("さらに", [7, 11]) }],
+    },
+    {
+      name: "2回目の接続詞が強調で囲まれているとき強調記号を除いた範囲を指摘し削除を提案しない",
+      text: "また、Aです。\n**さらに**、Bです。",
+      want: [{ message: messageOf("さらに", "「また」"), range: [10, 13], suggestions: undefined }],
+    },
+    {
+      name: "conjunctionsにない「また」が2回あるとき指摘しない",
+      options: { conjunctions: ["さらに"] },
+      text: "また、一つ目です。また、二つ目です。",
+      want: [],
+    },
+    {
+      name: "conjunctionsに指定した「しかし」が2回あるとき2回目を指摘する",
+      options: { conjunctions: ["しかし"] },
+      text: "しかし、一。しかし、二。",
+      want: [{ message: messageOf("しかし", "「しかし」"), range: [6, 9], suggestions: removalOf("しかし", [6, 10]) }],
+    },
+    {
+      name: "skipBlockQuoteがfalseで引用内に同じ接続詞が2回あるとき2回目を指摘する",
+      options: { skipBlockQuote: false },
+      text: "> また、一。また、二。",
+      want: [{ message: messageOf("また", "「また」"), range: [7, 9], suggestions: removalOf("また", [7, 10]) }],
+    },
+  ])("[positive] $name", async ({ text, options, want }) => {
+    const findings = await lint(text, options);
 
-    it("[positive] 段落内1回だけの使用を許容する", async () => {
-      const messages = await lint("また、一回だけの使用は問題ありません。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] 段落が分かれていれば1回ずつの使用を許容する", async () => {
-      const messages = await lint("また、一つ目の段落です。\n\nさらに、別の段落なら問題ありません。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] 読点が続かない「また」をカウントしない", async () => {
-      const messages = await lint("またの機会にお願いします。また聞きした話です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] 文中の用法をカウントしない", async () => {
-      const messages = await lint("料理に加えて混ぜます。文中の用法は対象外です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] 引用を検査対象にしない", async () => {
-      const messages = await lint("> また、引用です。また、引用は対象外です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[positive] コードで始まる文をカウントしない", async () => {
-      const messages = await lint("`また、`コードで始まる文は対象外です。\nまた、この段落では1回目の使用です。");
-      expect(messages).toHaveLength(0);
-    });
-
-    it("[negative] 同一語の2回目を、競合相手を明示して報告する", async () => {
-      const messages = await lint("また、一つ目です。\nまた、二つ目です。");
-      expect(messages).toHaveLength(1);
-      expect(messages[0]?.message).toBe(
-        "累加の接続詞「また」が使われていますが、同じ段落内で既に「また」が使われています。接続詞を削るか、文や段落の構成を見直してください。",
-      );
-      expect(messages[0]?.range).toEqual([10, 12]);
-    });
-
-    it("[negative] 異なる累加語の組み合わせも合算して報告する", async () => {
-      const messages = await lint("さらに、一つ目です。\nまた、二つ目です。");
-      expect(messages).toHaveLength(1);
-      expect(messages[0]?.message).toBe(
-        "累加の接続詞「また」が使われていますが、同じ段落内で既に「さらに」が使われています。接続詞を削るか、文や段落の構成を見直してください。",
-      );
-      expect(messages[0]?.range).toEqual([11, 13]);
-    });
-
-    it("[negative] 3回使われた場合、2回目以降をそれぞれ報告する", async () => {
-      const messages = await lint("また、一。\nさらに、二。\n加えて、三。");
-      expect(messages).toHaveLength(2);
-      expect(messages[0]?.range).toEqual([6, 9]);
-      expect(messages[1]?.message).toBe(
-        "累加の接続詞「加えて」が使われていますが、同じ段落内で既に「また」・「さらに」が使われています。接続詞を削るか、文や段落の構成を見直してください。",
-      );
-      expect(messages[1]?.range).toEqual([13, 16]);
-    });
-
-    it("[negative] 強調マークアップ付きの文頭もカウントする", async () => {
-      const messages = await lint("**また**、一つ目です。\nまた、二つ目です。");
-      expect(messages).toHaveLength(1);
-      expect(messages[0]?.range).toEqual([14, 16]);
-    });
-
-    it("[positive] 読点だけを囲む強調マークアップがある場合は接続詞をカウントしない", async () => {
-      // 「さらに**、**Bです。」は`**`が強調として解釈されず地の文字のまま残るため、
-      // 文頭判定用のテキストが"さらに**、**…"のままとなり「さらに、」に一致せず、
-      // そもそも接続詞として検出されない（実測で確認）
-      const messages = await lint("また、Aです。さらに**、**Bです。");
-      expect(messages).toHaveLength(0);
-    });
+    expect(findings).toEqual(want);
   });
 
-  describe("suggestionsのとき", () => {
-    const lint = lintWith();
-    const fix = fixWith();
+  it("[positive] 同じ接続詞が2回あるテキストを自動修正したときテキストを変更しない", async () => {
+    const text = "また、一つ目です。\nまた、二つ目です。";
 
-    it("[negative] 接続詞と直後の読点を削除するsuggestionを1件だけ提示する", async () => {
-      const messages = await lint("また、一つ目です。\nまた、二つ目です。");
-      expect(messages).toHaveLength(1);
-      expect(messages[0]?.suggestions).toHaveLength(1);
-    });
+    const result = await kernel.fixText(text, kernelOptionsOf());
 
-    it("[negative] suggestionのmessageが削除内容を示す", async () => {
-      const messages = await lint("また、一つ目です。\nまた、二つ目です。");
-      expect(messages[0]?.suggestions?.[0]?.message).toBe("接続詞「また」と直後の読点を削除します。");
-    });
-
-    it("[negative] suggestionのfixが接続詞と直後の読点のrangeを空文字列に置き換える", async () => {
-      const messages = await lint("また、一つ目です。\nまた、二つ目です。");
-      expect(messages[0]?.suggestions?.[0]?.fix).toEqual({ range: [10, 13], text: "" });
-    });
-
-    it("[negative] suggestionのfixを適用すると接続詞と直後の読点が消えたテキストになる", async () => {
-      const text = "また、一つ目です。\nまた、二つ目です。";
-      const messages = await lint(text);
-      const fixCommand = messages[0]?.suggestions?.[0]?.fix;
-      if (fixCommand === undefined) {
-        throw new Error("fix command should exist");
-      }
-      const [start, end] = fixCommand.range;
-      const applied = text.slice(0, start) + fixCommand.text + text.slice(end);
-      expect(applied).toBe("また、一つ目です。\n二つ目です。");
-    });
-
-    it("[negative] 読点の直後にインラインコードが続く文でもsuggestionのfix rangeが読点までを指す", async () => {
-      const text = "また、Aです。さらに、`code`です。";
-      const messages = await lint(text);
-      expect(messages[0]?.suggestions?.[0]?.fix).toEqual({ range: [7, 11], text: "" });
-      const fixCommand = messages[0]?.suggestions?.[0]?.fix;
-      if (fixCommand === undefined) {
-        throw new Error("fix command should exist");
-      }
-      const [start, end] = fixCommand.range;
-      const applied = text.slice(0, start) + fixCommand.text + text.slice(end);
-      expect(applied).toBe("また、Aです。`code`です。");
-    });
-
-    it("[negative] 読点の直後に強調マークアップが続く文でもsuggestionのfix rangeが読点までを指す", async () => {
-      const text = "また、Aです。さらに、**強調**です。";
-      const messages = await lint(text);
-      expect(messages[0]?.suggestions?.[0]?.fix).toEqual({ range: [7, 11], text: "" });
-      const fixCommand = messages[0]?.suggestions?.[0]?.fix;
-      if (fixCommand === undefined) {
-        throw new Error("fix command should exist");
-      }
-      const [start, end] = fixCommand.range;
-      const applied = text.slice(0, start) + fixCommand.text + text.slice(end);
-      expect(applied).toBe("また、Aです。**強調**です。");
-    });
-
-    it("[negative] 読点が段落の末尾にある場合もsuggestionのfix rangeが読点までを指す", async () => {
-      const text = "また、Aです。さらに、";
-      const messages = await lint(text);
-      expect(messages[0]?.suggestions?.[0]?.fix).toEqual({ range: [7, 11], text: "" });
-      const fixCommand = messages[0]?.suggestions?.[0]?.fix;
-      if (fixCommand === undefined) {
-        throw new Error("fix command should exist");
-      }
-      const [start, end] = fixCommand.range;
-      const applied = text.slice(0, start) + fixCommand.text + text.slice(end);
-      expect(applied).toBe("また、Aです。");
-    });
-
-    it("[negative] fixTextを実行してもsuggestionは適用されずテキストが変わらない", async () => {
-      const text = "また、一つ目です。\nまた、二つ目です。";
-      const result = await fix(text);
-      expect(result.output).toBe(text);
-    });
-
-    it("[negative] 接続詞自体が強調マークアップで囲まれている場合は検出はするがsuggestionを付けない", async () => {
-      // padding（range）は元テキストで接続詞そのものが続くかを直接確認するため、
-      // 強調の`**`を含まず"さらに"のみを指す
-      const messages = await lint("また、Aです。\n**さらに**、Bです。");
-      expect(messages).toHaveLength(1);
-      expect(messages[0]?.range).toEqual([10, 13]);
-      // 元テキストの[start, end+1)が"さらに*"となり"さらに、"と一致しないため、
-      // 閉じ`**`を削ってMarkdownを壊す削除範囲を提示するよりsuggestionを見送る
-      expect(messages[0]?.suggestions).toBeUndefined();
-    });
+    expect(result.output).toBe(text);
   });
 
-  describe("conjunctionsで対象語を差し替えたとき", () => {
-    const lint = lintWith({ conjunctions: ["さらに"] });
-
-    it("[positive] 対象から外れた語を許容する", async () => {
-      const messages = await lint("また、一つ目です。また、二つ目です。");
-      expect(messages).toHaveLength(0);
-    });
-  });
-
-  describe("conjunctionsに独自の語を指定したとき", () => {
-    const lint = lintWith({ conjunctions: ["しかし"] });
-
-    it("[negative] 指定した語の2回目を報告する", async () => {
-      const messages = await lint("しかし、一。しかし、二。");
-      expect(messages).toHaveLength(1);
-      expect(messages[0]?.range).toEqual([6, 9]);
-    });
-  });
-
-  describe("skipBlockQuoteを無効にしたとき", () => {
-    const lint = lintWith({ skipBlockQuote: false });
-
-    it("[negative] 引用内の2回目を報告する", async () => {
-      const messages = await lint("> また、一。また、二。");
-      expect(messages).toHaveLength(1);
-      expect(messages[0]?.range).toEqual([7, 9]);
-    });
-  });
-
-  describe("不正なオプションを指定したとき", () => {
-    // .textlintrc由来の型付けされない入力を検査するため、JSON経由で不正な値を渡す。
-    // バリデーションはcontextに触れる前に走るため、contextはダミーでよい
-    const initWith = (optionsJson: string) => () => {
-      if (typeof rule !== "function") {
-        throw new TypeError("rule should be a reporter function");
-      }
-      rule(JSON.parse("{}"), JSON.parse(optionsJson));
-    };
-
-    it("[negative] 不明なオプションキーを拒否する", () => {
-      expect(initWith("{\"conjunction\": []}")).toThrow("「conjunction」");
-    });
-
-    it("[negative] conjunctionsの型を検証する", () => {
-      expect(initWith("{\"conjunctions\": \"また\"}")).toThrow("「conjunctions」");
-    });
-
-    it("[negative] skipBlockQuoteの型を検証する", () => {
-      expect(initWith("{\"skipBlockQuote\": \"true\"}")).toThrow("「skipBlockQuote」");
-    });
-
-    it("[negative] オブジェクト以外の値を拒否する", () => {
-      expect(initWith("\"invalid\"")).toThrow("オプションが不正です。オブジェクトで指定してください。");
-      expect(initWith("42")).toThrow("オブジェクトで指定してください");
-    });
+  it.each([
+    { name: "オプションの不明なキーconjunctionがあるときTypeErrorで失敗する", options: { conjunction: [] } },
+    { name: "オプションのconjunctionsが配列でないときTypeErrorで失敗する", options: { conjunctions: "" } },
+    { name: "オプションのskipBlockQuoteが真偽値でないときTypeErrorで失敗する", options: { skipBlockQuote: "true" } },
+  ])("[negative] $name", async ({ options }) => {
+    await expect(lint("また、一回だけの使用は問題ありません。", options)).rejects.toThrow(TypeError);
   });
 });

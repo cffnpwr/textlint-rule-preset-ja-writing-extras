@@ -19,6 +19,30 @@
     "packages/sentence-per-line": {
       "extra-files": [{ "type": "json", "path": "jsr.json", "jsonpath": "$.version" }]
     },
+    "packages/no-successive-sentence-ending": {
+      "extra-files": [{ "type": "json", "path": "jsr.json", "jsonpath": "$.version" }]
+    },
+    "packages/no-chained-continuative": {
+      "extra-files": [{ "type": "json", "path": "jsr.json", "jsonpath": "$.version" }]
+    },
+    "packages/no-successive-no-particle": {
+      "extra-files": [{ "type": "json", "path": "jsr.json", "jsonpath": "$.version" }]
+    },
+    "packages/no-mixed-sentence-style": {
+      "extra-files": [{ "type": "json", "path": "jsr.json", "jsonpath": "$.version" }]
+    },
+    "packages/nominal-list-item": {
+      "extra-files": [{ "type": "json", "path": "jsr.json", "jsonpath": "$.version" }]
+    },
+    "packages/no-numbered-heading": {
+      "extra-files": [{ "type": "json", "path": "jsr.json", "jsonpath": "$.version" }]
+    },
+    "packages/no-single-child-heading": {
+      "extra-files": [{ "type": "json", "path": "jsr.json", "jsonpath": "$.version" }]
+    },
+    "packages/no-emoji": {
+      "extra-files": [{ "type": "json", "path": "jsr.json", "jsonpath": "$.version" }]
+    },
     "packages/preset-ja-writing-extras": {
       "extra-files": [{ "type": "json", "path": "jsr.json", "jsonpath": "$.version" }]
     }
