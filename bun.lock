@@ -9,7 +9,7 @@
         "@cffnpwr/tsconfig": "1.0.0",
         "@textlint/kernel": "15.8.0",
         "@textlint/textlint-plugin-markdown": "15.8.0",
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
         "@types/bun": "1.4.5",
         "@typescript-eslint/parser": "8.74.0",
         "eslint": "10.16.0",
@@ -27,7 +27,7 @@
       },
       "devDependencies": {
         "@textlint/ast-node-types": "15.8.0",
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
       },
       "peerDependencies": {
         "textlint": ">=15.0.0",
@@ -44,7 +44,7 @@
       },
       "devDependencies": {
         "@textlint/ast-node-types": "15.8.0",
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
       },
       "peerDependencies": {
         "textlint": ">=15.0.0",
@@ -61,7 +61,7 @@
       },
       "devDependencies": {
         "@textlint/ast-node-types": "15.8.0",
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
       },
       "peerDependencies": {
         "textlint": ">=15.0.0",
@@ -77,7 +77,7 @@
       },
       "devDependencies": {
         "@textlint/ast-node-types": "15.8.0",
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
       },
       "peerDependencies": {
         "textlint": ">=15.0.0",
@@ -92,7 +92,7 @@
       },
       "devDependencies": {
         "@textlint/ast-node-types": "15.8.0",
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
       },
       "peerDependencies": {
         "textlint": ">=15.0.0",
@@ -109,7 +109,7 @@
       },
       "devDependencies": {
         "@textlint/ast-node-types": "15.8.0",
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
       },
       "peerDependencies": {
         "textlint": ">=15.0.0",
@@ -125,7 +125,7 @@
       },
       "devDependencies": {
         "@textlint/ast-node-types": "15.8.0",
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
       },
       "peerDependencies": {
         "textlint": ">=15.0.0",
@@ -140,7 +140,7 @@
       },
       "devDependencies": {
         "@textlint/ast-node-types": "15.8.0",
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
       },
       "peerDependencies": {
         "textlint": ">=15.0.0",
@@ -156,7 +156,7 @@
       },
       "devDependencies": {
         "@textlint/ast-node-types": "15.8.0",
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
       },
       "peerDependencies": {
         "textlint": ">=15.0.0",
@@ -173,7 +173,7 @@
       },
       "devDependencies": {
         "@textlint/ast-node-types": "15.8.0",
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
       },
       "peerDependencies": {
         "textlint": ">=15.0.0",
@@ -189,7 +189,7 @@
       },
       "devDependencies": {
         "@textlint/ast-node-types": "15.8.0",
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
       },
       "peerDependencies": {
         "textlint": ">=15.0.0",
@@ -205,7 +205,7 @@
         "@cffnpwr/textlint-rule-sentence-per-line": "workspace:*",
       },
       "devDependencies": {
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
       },
     },
     "packages/sentence-per-line": {
@@ -218,7 +218,7 @@
       },
       "devDependencies": {
         "@textlint/ast-node-types": "15.8.0",
-        "@textlint/types": "15.8.0",
+        "@textlint/types": "16.1.4",
       },
       "peerDependencies": {
         "textlint": ">=15.0.0",
@@ -459,7 +459,7 @@
 
     "@textlint/textlint-plugin-text": ["@textlint/textlint-plugin-text@15.7.1", "", { "dependencies": { "@textlint/text-to-ast": "15.7.1", "@textlint/types": "15.7.1" } }, "sha512-krU0KiDmG2LrESF3LchgfbSwclB/8I2itA4uzSY9Tln3miaWGKzUpLu00bQtvua0f2Ux7tsLnSmwAgGFf9gERA=="],
 
-    "@textlint/types": ["@textlint/types@15.8.0", "", { "dependencies": { "@textlint/ast-node-types": "15.8.0" } }, "sha512-Anhc6y5736YIsvqae0U6k0YmB2M/QVHkEeOv2aydAn/WIkdI69dCOiDbe3/+RagS3qstFTSFWJzNRA2lUjv19w=="],
+    "@textlint/types": ["@textlint/types@16.1.4", "", { "dependencies": { "@textlint/ast-node-types": "16.1.4" } }, "sha512-j2SC12/LpkI1N1P5aSgz0D/s+29iIknUXyq7iotbD+Yfc/T7usiyeO6NlgkrhuEGguHlq3J7CBJtXl/STWQBBA=="],
 
     "@textlint/utils": ["@textlint/utils@15.8.0", "", {}, "sha512-waINJCI7sBVs1A3K05UFKe8QoNAsdJFCXr3PJ1QsgAf0BeEgCtyrLVcZUdbOtKxRkF4QB4NuClB0By1Ty4znpQ=="],
 
@@ -1485,13 +1485,21 @@
 
     "@textlint/fixer-formatter/@textlint/types": ["@textlint/types@15.7.1", "", { "dependencies": { "@textlint/ast-node-types": "15.7.1" } }, "sha512-Vye/GmFNBTgVzZFtIFJTmLB+s2A7oIADxNG6r9UhfPuY+Czv0z5G3xeyFZZudPlfxURsKUyPIU5XsjOFqVp33A=="],
 
+    "@textlint/kernel/@textlint/types": ["@textlint/types@15.8.0", "", { "dependencies": { "@textlint/ast-node-types": "15.8.0" } }, "sha512-Anhc6y5736YIsvqae0U6k0YmB2M/QVHkEeOv2aydAn/WIkdI69dCOiDbe3/+RagS3qstFTSFWJzNRA2lUjv19w=="],
+
     "@textlint/linter-formatter/@textlint/types": ["@textlint/types@15.7.1", "", { "dependencies": { "@textlint/ast-node-types": "15.7.1" } }, "sha512-Vye/GmFNBTgVzZFtIFJTmLB+s2A7oIADxNG6r9UhfPuY+Czv0z5G3xeyFZZudPlfxURsKUyPIU5XsjOFqVp33A=="],
 
     "@textlint/markdown-to-ast/unified": ["unified@9.2.2", "", { "dependencies": { "bail": "^1.0.0", "extend": "^3.0.0", "is-buffer": "^2.0.0", "is-plain-obj": "^2.0.0", "trough": "^1.0.0", "vfile": "^4.0.0" } }, "sha512-Sg7j110mtefBD+qunSLO1lqOEKdrwBFBrR6Qd8f4uwkhWNlbkaqwHse6e7QvD3AP/MNoJdEDLaf8OxYyoWgorQ=="],
 
+    "@textlint/source-code-fixer/@textlint/types": ["@textlint/types@15.8.0", "", { "dependencies": { "@textlint/ast-node-types": "15.8.0" } }, "sha512-Anhc6y5736YIsvqae0U6k0YmB2M/QVHkEeOv2aydAn/WIkdI69dCOiDbe3/+RagS3qstFTSFWJzNRA2lUjv19w=="],
+
     "@textlint/text-to-ast/@textlint/ast-node-types": ["@textlint/ast-node-types@15.7.1", "", {}, "sha512-Wii5UgUKFEh9Uv6wbq1zr4/Kf+dtjiUuzPrrXzKp8H+ifkvKNzi23V4Nz+6wVyHQn5T28AFuc8VH8OtzvGYecA=="],
 
+    "@textlint/textlint-plugin-markdown/@textlint/types": ["@textlint/types@15.8.0", "", { "dependencies": { "@textlint/ast-node-types": "15.8.0" } }, "sha512-Anhc6y5736YIsvqae0U6k0YmB2M/QVHkEeOv2aydAn/WIkdI69dCOiDbe3/+RagS3qstFTSFWJzNRA2lUjv19w=="],
+
     "@textlint/textlint-plugin-text/@textlint/types": ["@textlint/types@15.7.1", "", { "dependencies": { "@textlint/ast-node-types": "15.7.1" } }, "sha512-Vye/GmFNBTgVzZFtIFJTmLB+s2A7oIADxNG6r9UhfPuY+Czv0z5G3xeyFZZudPlfxURsKUyPIU5XsjOFqVp33A=="],
+
+    "@textlint/types/@textlint/ast-node-types": ["@textlint/ast-node-types@16.1.4", "", {}, "sha512-9yH09GTDRxyzjzMsOLVImAZWvM0l5QKuF3t4jMhhz8UJ5DQiRBKE1I3YSlbK8l2FduPMBkyZ+SMrl2IZNO+nMQ=="],
 
     "@types/mdast/@types/unist": ["@types/unist@2.0.11", "", {}, "sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA=="],
 
