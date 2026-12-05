@@ -16,6 +16,14 @@ A preset that bundles additional textlint rules for Japanese writing.
 | [sentence-per-line](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/sentence-per-line) | Multiple sentences contained on a single line | Enabled | Supported (`--fix`) |
 | [no-arbitrary-line-break](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-arbitrary-line-break) | Line breaks within a paragraph anywhere other than immediately after an allowed symbol | Enabled | Supported (`--fix`) |
 | [no-doubled-additive-conjunction](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-doubled-additive-conjunction) | Multiple uses of additive conjunctions (さらに・また・加えて) within the same paragraph | Enabled | Suggestions only (not applied by `--fix`) |
+| [no-successive-sentence-ending](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-successive-sentence-ending) | Five or more consecutive sentences ending with the same word | Enabled | Not supported |
+| [no-chained-continuative](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-chained-continuative) | A sentence in which three or more clauses are joined by the continuative form (連用中止) | Enabled | Not supported |
+| [no-successive-no-particle](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-successive-no-particle) | Noun phrases in which the particle 「の」 appears three or more times in a row | Enabled | Not supported |
+| [no-mixed-sentence-style](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-mixed-sentence-style) | Mixing of the polite style (敬体, です・ます) and the plain style (常体, だ・である) within the same kind of element (body text, list items, or headings) | Enabled | Not supported |
+| [nominal-list-item](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/nominal-list-item) | List items that do not end with a noun (体言止め) | Enabled | Not supported |
+| [no-numbered-heading](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-numbered-heading) | Headings that start with a number | Enabled | Not supported |
+| [no-single-child-heading](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-single-child-heading) | A heading level that contains only one subheading | Enabled | Not supported |
+| [no-emoji](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-emoji) | Use of emoji in body text, headings, list items, and table cells | Enabled | Not supported |
 
 For details on each rule's detection conditions and options, see the respective README.
 

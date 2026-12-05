@@ -16,6 +16,14 @@
 | [sentence-per-line](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/sentence-per-line) | 1行に複数の文が含まれている状態 | 有効 | 対応（`--fix`） |
 | [no-arbitrary-line-break](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-arbitrary-line-break) | 許可された記号の直後以外での段落内の改行 | 有効 | 対応（`--fix`） |
 | [no-doubled-additive-conjunction](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-doubled-additive-conjunction) | 同一段落内での累加の接続詞（さらに・また・加えて）の複数回使用 | 有効 | suggestionのみ（`--fix`では適用されない） |
+| [no-successive-sentence-ending](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-successive-sentence-ending) | 文末の語が同じ文が5文以上続く状態 | 有効 | 非対応 |
+| [no-chained-continuative](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-chained-continuative) | 1文の中で連用中止によって3つ以上の節が続く状態 | 有効 | 非対応 |
+| [no-successive-no-particle](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-successive-no-particle) | 助詞「の」が3回以上連続する名詞句 | 有効 | 非対応 |
+| [no-mixed-sentence-style](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-mixed-sentence-style) | 同じ種類の要素（本文・箇条書き・見出し）の中での敬体（です・ます）と常体（だ・である）の混在 | 有効 | 非対応 |
+| [nominal-list-item](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/nominal-list-item) | 体言止めで書かれていない箇条書きの項目 | 有効 | 非対応 |
+| [no-numbered-heading](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-numbered-heading) | 番号を付けた見出し | 有効 | 非対応 |
+| [no-single-child-heading](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-single-child-heading) | 下位の見出しが1つだけの階層 | 有効 | 非対応 |
+| [no-emoji](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/tree/main/packages/no-emoji) | 地の文・見出し・箇条書き・テーブルセルでの絵文字の使用 | 有効 | 非対応 |
 
 各ルールの検出条件・オプションの詳細はそれぞれのREADMEを参照してください。
 
