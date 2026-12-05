@@ -15,6 +15,11 @@
   "keywords": [
     "textlintrule"
   ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.cts",
   "files": [
     "dist",
     "LICENSE"
@@ -35,10 +40,6 @@
   },
   "peerDependencies": {
     "textlint": ">=15.0.0"
-  },
-  "exports": {
-    ".": "./src/index.ts",
-    "./package.json": "./package.json"
   },
   "inlinedDependencies": {
     "@textlint/ast-node-types": "15.8.0",
