@@ -27,7 +27,15 @@ CIは`bun run typecheck`・`bun run lint`・`bun run license:check`・`bun run t
 - `packages/sentence-per-line/`: 1行に複数の文が含まれる状態を検出するルール
 - `packages/no-arbitrary-line-break/`: 段落内の任意位置での改行を検出するルール
 - `packages/no-doubled-additive-conjunction/`: 段落内で累加の接続詞が重複する状態を検出するルール
-- `packages/preset-ja-writing-extras/`: 上記4ルールを束ねたプリセット
+- `packages/no-successive-sentence-ending/`: 文末の語が同じ文の連続を検出するルール
+- `packages/no-chained-continuative/`: 1文の中で連用中止が連続する状態を検出するルール
+- `packages/no-successive-no-particle/`: 助詞「の」の連続を検出するルール
+- `packages/no-mixed-sentence-style/`: 敬体と常体の混在を検出するルール
+- `packages/nominal-list-item/`: 体言止めでない箇条書きの項目を検出するルール
+- `packages/no-numbered-heading/`: 番号を付けた見出しを検出するルール
+- `packages/no-single-child-heading/`: 下位の見出しが1つだけの階層を検出するルール
+- `packages/no-emoji/`: 地の文・見出し・箇条書き・テーブルセルでの絵文字を検出するルール
+- `packages/preset-ja-writing-extras/`: 上記12ルールを束ねたプリセット
 - `scripts/`: LICENSEの同期と`bun.lock`のversion同期を行う運用スクリプト
 - `.github/release-please/`: リリース設定とversionマニフェスト
 
@@ -50,7 +58,8 @@ CIは`bun run typecheck`・`bun run lint`・`bun run license:check`・`bun run t
 - ルールの実装では`packages/shared`の共通ユーティリティを使い、パッケージごとに同じ処理を再実装しない。
 - ルールのエラーメッセージは日本語で書き、何が問題かと代わりの書き方を示す。
 - コメントは日本語で書き、コードを読めば分かることではなくその判断を選んだ理由を記す。
-- テストは`bun:test`で書き、`describe`に条件を、`it`に`[positive]`または`[negative]`を付けた期待を書く。
+- テストは`bun:test`で書き、`describe`をテスト対象（ルール・関数）ごとに1つ置き、テスト名に`[positive]`または`[negative]`を付けて条件と期待結果を書く。
+- `[positive]`はテスト対象が正常に動作するケース（指摘しない・指摘する）に、`[negative]`はエラーを投げるケース（オプションの検証エラー）に付ける。
 - ドキュメントは既存の記述に合わせ、一文一行で書く。
 
 ## 詳細手順

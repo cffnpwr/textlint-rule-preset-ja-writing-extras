@@ -108,12 +108,6 @@ report(node, new RuleError(message, {
 }));
 ```
 
-default exportが関数でなく`{ linter, fixer }`になるため、オプション検証のテストは`rule(...)`ではなく`rule.linter(...)`を呼ぶ。
-
-```ts
-rule.linter(JSON.parse("{}"), JSON.parse(optionsJson));
-```
-
 修正結果が一意に定まらない場合や、文意に触れる修正は`fix`にせず`suggestions`に留める。
 `suggestions`は`textlint --fix`では自動適用されず、エディタ上でユーザーが選択したときだけ適用される。
 `suggestions`を返すルールのdefault exportは`TextlintRuleReporter`のままでよく、`{ linter, fixer }`にする必要はない。
@@ -137,26 +131,77 @@ rule.linter(JSON.parse("{}"), JSON.parse(optionsJson));
 
 ## テスト
 
-`TextlintKernel`とMarkdownプラグインで実際にlintし、`messages`を検証する。
+`packages/no-chained-continuative/src/index.test.ts`が代表例。
+
+`TextlintKernel`とMarkdownプラグインで実際にlintし、指摘の`message`と`range`を検証する。
+lint用のヘルパーは、テキストとオプションを受け取り`{ message, range }`の配列を返す`lint`の1つにする。
 
 ```ts
-const lintWith = (options?: Options) => (text: string) => kernel
-  .lintText(text, {
+type ReportedMessage = { message: string; range: readonly [number, number]; };
+
+const kernel = new TextlintKernel();
+
+const lint = async (text: string, options?: TextlintRuleOptions): Promise<readonly ReportedMessage[]> => {
+  const result = await kernel.lintText(text, {
     ext: ".md",
     filePath: "test.md",
     plugins: [{ pluginId: "markdown", plugin: markdown }],
     rules: [{ ruleId: "<rule-name>", rule, options }],
-  })
-  .then((result) => result.messages);
+  });
+  return result.messages.map(({ message, range }) => ({ message, range }));
+};
 ```
 
-- `describe`にはオプションの条件を「〜のとき」の形で書く。
-- `it`には`[positive]`（許容する）または`[negative]`（検出する）を付けた期待を書く。
-- 検出のテストでは件数だけでなく`range`とメッセージも検証する。
-- オプション検証のテストは`JSON.parse`経由で不正な値を渡す。
-- この検証はcontextへ触れる前に走るため、contextはダミーでよい。
+同じ検証を入力だけ変えて実行するケースは、オブジェクトの配列を渡した`it.each`にまとめる。
+
+```ts
+describe("<rule-name>", () => {
+  it.each([
+    {
+      name: "1文の連用中止が1回であるとき指摘しない",
+      text: "CLIはファイルを読み込み、形式を変換する。",
+      want: [],
+    },
+    {
+      name: "maxが2で1文の連用中止が3回のとき3回目の位置を指摘する",
+      options: { max: 2 },
+      text: "読み込み、変換し、検証し、保存する。",
+      want: [
+        {
+          message: "1文の中で連用中止（動詞・助動詞の連用形＋読点）が3回使われています。2回までにしてください。文を分けるか、接続助詞・接続詞を使って節の関係を示してください。",
+          range: [11, 12],
+        },
+      ],
+    },
+  ])("[positive] $name", async ({ text, options, want }) => {
+    const messages = await lint(text, options);
+
+    expect(messages).toEqual(want);
+  });
+
+  it.each([
+    { name: "maxが負の値であるときTypeErrorを投げる", options: { max: -1 } },
+  ])("[negative] $name", async ({ options }) => {
+    await expect(lint("本文", options)).rejects.toThrow(TypeError);
+  });
+});
+```
+
+- `describe`はルールごとに1つ置き、オプションの条件はテスト名に書く。
+- テスト名は`[positive]`または`[negative]`に続けて、条件と期待結果を「AがBのときCになる」の形で書く。
+- `[positive]`はルールが正常に動作するケース（指摘しない・指摘する）に、`[negative]`はオプションの検証エラーに付ける。
+- `it.each`のタイトルは`"[positive] $name"`の形にし、条件と期待結果の全文を各行の`name`に書く。
+- bun 1.4.4は`$name`の直後に日本語が続くと`$name`を置換しないため、`$name`の後ろに文字を続けない。
+- 期待値は`{ message, range }`の配列全体を1つ組み立て、`toEqual`で1回だけ比較する。
+- 指摘しないケースは`toEqual([])`で検証する。
+- 期待する`message`は各ケースに文字列でそのまま書く。
+- 期待する`range`は入力のテキストの文字位置を数えて書き、実装の出力を写さない。
+- オプションの検証のテストは、不正なオプションを`lint`へ渡し、`rejects.toThrow(TypeError)`で検証する。
+- 不正な値には、`validateOptions`の呼び出しを削除しても後続の処理が`TypeError`を投げない値を選ぶ。
+- オブジェクト以外のオプションの拒否は`packages/shared`の`validateOptions`のテストで検証するため、ルールごとには書かない。
+- テストの本体はActとAssertを空行で区切り、コメントは原則書かない。
 - fixのテストは`kernel.fixText(text, options)`を呼び、戻り値の`output`で修正後テキストを検証する。
-- suggestionsのテストは`kernel.lintText`の結果の`messages[].suggestions`（`id`・`message`・`fix`）を検証する。
+- suggestionsのテストは`lint`が返す要素に`suggestions`（`id`・`message`・`fix`）を加え、同じ配列で比較する。
 - suggestionsは`fixText`では適用されないため、`fixText`の`output`が入力から変わらないことも合わせて確認する。
 
 Markdownの構文（強調・リンク・テーブル・見出し・引用・コードブロック）、CRLF改行、サロゲートペアの境界は取りこぼしやすいので、ルールの性質に応じてテストを置く。
