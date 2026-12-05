@@ -34,16 +34,49 @@ describe("preset-ja-writing-extras", () => {
     expect(findings).toEqual([]);
   });
 
-  it("[positive] 4個の規則に1箇所ずつ違反する文書のとき規則ごとに1件ずつ指摘する", async () => {
-    const text = "これはダッシュ——を含む文です。一行に二文もあります。\n\nまた、一つ目の理由です。\n文の途中\nで改行しています。\nまた、二つ目の理由です。\n";
+  it("[positive] 12個の規則に1箇所ずつ違反する文書のとき規則ごとに1件ずつ指摘する", async () => {
+    const text = [
+      "# 文書",
+      "",
+      "## 1. 概要",
+      "",
+      "これはダッシュ——を含む文です。一行に二文もあります。",
+      "",
+      "また、一つ目の理由です。",
+      "文の途中",
+      "で改行しています。",
+      "また、二つ目の理由です。",
+      "",
+      "絵文字🎉を含む文です。",
+      "リポジトリの設定の変更の履歴を確認します。",
+      "CLIはファイルを読み込み、形式を変換し、結果を保存します。",
+      "値がない場合、CLIは既定値を使う。",
+      "",
+      "発行にはcertbotを使います。",
+      "配置にはscpを使います。",
+      "再起動にはsystemctlを使います。",
+      "確認にはopensslを使います。",
+      "通知にはメールを使います。",
+      "",
+      "- 値を検証する",
+      "",
+    ].join("\n");
 
     const findings = await lint(text, presetRules);
 
     expect(findings).toEqual([
-      { ruleId: "no-dash", range: [7, 9] },
-      { ruleId: "sentence-per-line", range: [16, 27] },
-      { ruleId: "no-arbitrary-line-break", range: [46, 47] },
-      { ruleId: "no-doubled-additive-conjunction", range: [57, 59] },
+      { ruleId: "no-single-child-heading", range: [6, 14] },
+      { ruleId: "no-numbered-heading", range: [9, 12] },
+      { ruleId: "no-dash", range: [23, 25] },
+      { ruleId: "sentence-per-line", range: [32, 43] },
+      { ruleId: "no-arbitrary-line-break", range: [62, 63] },
+      { ruleId: "no-doubled-additive-conjunction", range: [73, 75] },
+      { ruleId: "no-emoji", range: [90, 92] },
+      { ruleId: "no-successive-no-particle", range: [111, 112] },
+      { ruleId: "no-chained-continuative", range: [141, 142] },
+      { ruleId: "no-mixed-sentence-style", range: [168, 170] },
+      { ruleId: "no-successive-sentence-ending", range: [252, 256] },
+      { ruleId: "nominal-list-item", range: [265, 267] },
     ]);
   });
 

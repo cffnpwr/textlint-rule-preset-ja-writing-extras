@@ -31,8 +31,16 @@
   },
   "dependencies": {
     "@cffnpwr/textlint-rule-no-arbitrary-line-break": "workspace:*",
+    "@cffnpwr/textlint-rule-no-chained-continuative": "workspace:*",
     "@cffnpwr/textlint-rule-no-dash": "workspace:*",
     "@cffnpwr/textlint-rule-no-doubled-additive-conjunction": "workspace:*",
+    "@cffnpwr/textlint-rule-no-emoji": "workspace:*",
+    "@cffnpwr/textlint-rule-no-mixed-sentence-style": "workspace:*",
+    "@cffnpwr/textlint-rule-no-numbered-heading": "workspace:*",
+    "@cffnpwr/textlint-rule-no-single-child-heading": "workspace:*",
+    "@cffnpwr/textlint-rule-no-successive-no-particle": "workspace:*",
+    "@cffnpwr/textlint-rule-no-successive-sentence-ending": "workspace:*",
+    "@cffnpwr/textlint-rule-nominal-list-item": "workspace:*",
     "@cffnpwr/textlint-rule-sentence-per-line": "workspace:*"
   },
   "devDependencies": {
