@@ -35,7 +35,7 @@
     },
     "packages/no-chained-continuative": {
       "name": "@cffnpwr/textlint-rule-no-chained-continuative",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": {
         "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "workspace:*",
         "arktype": "2.2.10",
@@ -69,7 +69,7 @@
     },
     "packages/no-doubled-additive-conjunction": {
       "name": "@cffnpwr/textlint-rule-no-doubled-additive-conjunction",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "dependencies": {
         "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "workspace:*",
         "arktype": "2.2.10",
@@ -100,7 +100,7 @@
     },
     "packages/no-mixed-sentence-style": {
       "name": "@cffnpwr/textlint-rule-no-mixed-sentence-style",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": {
         "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "workspace:*",
         "arktype": "2.2.10",
@@ -164,7 +164,7 @@
     },
     "packages/no-successive-sentence-ending": {
       "name": "@cffnpwr/textlint-rule-no-successive-sentence-ending",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": {
         "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "workspace:*",
         "arktype": "2.2.10",
@@ -197,7 +197,7 @@
     },
     "packages/preset-ja-writing-extras": {
       "name": "@cffnpwr/textlint-rule-preset-ja-writing-extras",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "dependencies": {
         "@cffnpwr/textlint-rule-no-arbitrary-line-break": "workspace:*",
         "@cffnpwr/textlint-rule-no-chained-continuative": "workspace:*",
@@ -218,7 +218,7 @@
     },
     "packages/sentence-per-line": {
       "name": "@cffnpwr/textlint-rule-sentence-per-line",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "dependencies": {
         "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "workspace:*",
         "arktype": "2.2.10",
