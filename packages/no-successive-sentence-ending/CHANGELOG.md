@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/compare/textlint-rule-no-successive-sentence-ending-v1.0.0...textlint-rule-no-successive-sentence-ending-v1.0.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** :package: update dependency sentence-splitter to v5.1.2 ([#239](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/issues/239)) ([bbc44d3](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/commit/bbc44d33f617f061640c580193543783a40fba19))
+
 ## 1.0.0 (2026-12-05)
 
 

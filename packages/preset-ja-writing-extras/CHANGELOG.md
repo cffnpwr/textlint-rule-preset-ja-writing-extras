@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.0.1](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/compare/textlint-rule-preset-ja-writing-extras-v2.0.0...textlint-rule-preset-ja-writing-extras-v2.0.1) (2027-01-01)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cffnpwr/textlint-rule-no-chained-continuative bumped to 1.0.1
+    * @cffnpwr/textlint-rule-no-doubled-additive-conjunction bumped to 1.2.1
+    * @cffnpwr/textlint-rule-no-mixed-sentence-style bumped to 1.0.1
+    * @cffnpwr/textlint-rule-no-successive-sentence-ending bumped to 1.0.1
+    * @cffnpwr/textlint-rule-sentence-per-line bumped to 1.3.1
+
 ## [2.0.0](https://github.com/cffnpwr/textlint-rule-preset-ja-writing-extras/compare/textlint-rule-preset-ja-writing-extras-v1.1.2...textlint-rule-preset-ja-writing-extras-v2.0.0) (2026-12-05)
 
 
